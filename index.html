@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LightFox</title>
+<meta name="description" content="Run across the universe and catch stars to keep the light on.">
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #05030f; overflow: hidden; }
+  body { display: grid; place-items: center; font-family: system-ui, sans-serif; color: #fff7e0; }
+  /* Always 16:9, as large as fits, so every player sees the same distance ahead. */
+  #stage { position: relative; width: min(100vw, 177.78vh); height: min(100vh, 56.25vw); }
+  #game { width: 100%; height: 100%; display: block; background: #05030f; outline: none; }
+  #cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+           justify-content: center; gap: 24px; text-align: center; padding: 16px; box-sizing: border-box;
+           background: radial-gradient(ellipse at 50% 40%, #2a1245, #05030f 70%); }
+  #cover[hidden], #play[hidden], #bar[hidden] { display: none; }
+  h1 { margin: 0; font-size: clamp(36px, 8vw, 88px); letter-spacing: .04em; }
+  p { margin: 0; font-size: clamp(15px, 2vw, 20px); line-height: 1.5; }
+  #play { font: 700 24px system-ui, sans-serif; color: #1f0f26; background: #ffd159; border: 0;
+          border-radius: 999px; padding: 16px 48px; cursor: pointer; }
+  #play:hover { background: #ffe08a; }
+  #play:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  #bar { width: min(320px, 70%); height: 8px; border-radius: 8px; background: #ffffff30; overflow: hidden; }
+  #fill { width: 0; height: 100%; background: #ffd159; }
+  #credit { position: absolute; bottom: 12px; left: 16px; right: 16px; font-size: 12px; color: #ffffffa6; }
+  #credit a { color: inherit; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" tabindex="0" aria-label="LightFox game"></canvas>
+  <div id="cover">
+    <h1>LightFox</h1>
+    <p id="message">Hold the up and down arrow keys to steer.<br>Catch stars to stay bright!</p>
+    <button id="play">Play</button>
+    <div id="bar" hidden><div id="fill"></div></div>
+    <p id="credit">Black Out music: <a href="https://freesound.org/s/745679/" target="_blank" rel="noopener">Debussy, Clair de Lune</a> by GregorQuendel, trimmed, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a></p>
+  </div>
+</div>
+<script>
+  const $ = id => document.getElementById(id);
+  const canvas = $("game");
+  const fail = err => {
+    console.error(err);
+    $("cover").hidden = false;
+    $("bar").hidden = true;
+    $("message").textContent = "The game could not start. Try refreshing the page, or use an up-to-date Chrome, Edge, Firefox or Safari.";
+  };
+  const config = {
+    arguments: [],
+    dataUrl: "Build/eecf2b75501e731bfdab338bde5b5a7a.data.unityweb",
+    frameworkUrl: "Build/18855d49efe328747bdc57104cc7997d.framework.js.unityweb",
+    codeUrl: "Build/8f101bfbf35be49b665c7b5656886635.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "DefaultCompany",
+    productName: "LightFox",
+    productVersion: "1.0",
+    // Sharp on high-resolution screens without overworking the graphics card.
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    showBanner: (msg, type) => type === "error" ? fail(msg) : console.warn(msg),
+  };
+
+  // Loading starts on click: browsers only allow sound after a click, and the
+  // run begins as soon as the game has loaded.
+  $("play").onclick = () => {
+    $("play").hidden = true;
+    $("bar").hidden = false;
+    const script = document.createElement("script");
+    script.src = "Build/bf61e14ca76fa74917dec7a743a771ea.loader.js";
+    script.onerror = () => fail("loader did not download");
+    script.onload = () => createUnityInstance(canvas, config, p => $("fill").style.width = 100 * p + "%")
+      .then(() => { $("cover").hidden = true; canvas.focus(); })
+      .catch(fail);
+    document.body.appendChild(script);
+  };
+  canvas.addEventListener("pointerdown", () => canvas.focus());
+</script>
+</body>
+</html>
