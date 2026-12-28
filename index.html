@@ -50,9 +50,9 @@
   };
   const config = {
     arguments: [],
-    dataUrl: "Build/eecf2b75501e731bfdab338bde5b5a7a.data.unityweb",
+    dataUrl: "Build/f3c18111dea49545bf95bf9faa8e68f4.data.unityweb",
     frameworkUrl: "Build/18855d49efe328747bdc57104cc7997d.framework.js.unityweb",
-    codeUrl: "Build/8f101bfbf35be49b665c7b5656886635.wasm.unityweb",
+    codeUrl: "Build/05ee5061b890e68841d85ba1c26aa0ef.wasm.unityweb",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "DefaultCompany",
     productName: "LightFox",
@@ -68,7 +68,7 @@
     $("play").hidden = true;
     $("bar").hidden = false;
     const script = document.createElement("script");
-    script.src = "Build/bf61e14ca76fa74917dec7a743a771ea.loader.js";
+    script.src = "Build/243b2e9ae83ca49f5188f30d79ae7960.loader.js";
     script.onerror = () => fail("loader did not download");
     script.onload = () => createUnityInstance(canvas, config, p => $("fill").style.width = 100 * p + "%")
       .then(() => { $("cover").hidden = true; canvas.focus(); })
